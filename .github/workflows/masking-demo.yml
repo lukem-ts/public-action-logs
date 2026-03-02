@@ -1,0 +1,21 @@
+name: Secrets Test.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  masking-demo:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Echo a variable (vars.VAR_SECRET)
+        run: echo "Variable value is ${{ vars.VAR_SECRET }}"
+
+      - name: Echo a secret (secrets.SECRET_SECRET)
+        run: echo "Secret value is ${{ secrets.SECRET_SECRET }}"
+
+      - name: Manually mask a variable (vars.VAR_SECRET)
+        run: |
+          echo "::add-mask::${{ vars.VAR_SECRET }}"
+          echo "After masking vars.VAR_SECRET: ${{ vars.VAR_SECRET }}"
