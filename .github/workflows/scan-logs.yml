@@ -1,0 +1,32 @@
+name: Scan Logs for Secrets
+
+on:
+  workflow_run:
+    workflows:
+      - "Secrets Test."
+    types:
+      - completed
+
+permissions:
+  actions: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download logs zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/logs" > logs.zip
+
+      - name: Unzip logs
+        run: unzip logs.zip -d logs/
+
+      - name: Install TruffleHog
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b /usr/local/bin
+
+      - name: Scan logs
+        run: trufflehog filesystem logs/ --no-verification --json || true
