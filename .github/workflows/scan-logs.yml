@@ -29,4 +29,4 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b /usr/local/bin
 
       - name: Scan logs
-        run: trufflehog filesystem logs/ --no-verification --json || true
+        run: trufflehog filesystem logs/ --only-verified --json
